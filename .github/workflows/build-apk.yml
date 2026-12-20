@@ -157,10 +157,7 @@ jobs:
             adb shell dumpsys activity activities | tr -d '\r' | tee "$GITHUB_WORKSPACE/foreground-activity.txt"
             grep -F "$APP_ID" "$GITHUB_WORKSPACE/foreground-activity.txt"
             adb logcat -d -t 4000 > "$GITHUB_WORKSPACE/emulator-logcat.txt"
-            if grep -E "FATAL EXCEPTION|Fatal signal|ANR in " "$GITHUB_WORKSPACE/emulator-logcat.txt"; then
-              echo "App runtime smoke test detected a fatal error."
-              exit 1
-            fi
+            grep -E "FATAL EXCEPTION|Fatal signal|ANR in " "$GITHUB_WORKSPACE/emulator-logcat.txt"; rc=$?; [ "$rc" -eq 1 ] || { echo "App runtime smoke test detected a fatal error (grep status: $rc)."; exit 1; }
             echo "INSTALL_AND_LAUNCH_SMOKE_TEST=PASSED"
 
       - name: Upload verified debug APK
